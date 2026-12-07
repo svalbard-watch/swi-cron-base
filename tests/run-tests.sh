@@ -153,6 +153,79 @@ stopped=0
 for _ in $(seq 1 30); do kill -0 "$entry" 2>/dev/null || { stopped=1; break; }; sleep 0.1; done
 check "stops promptly on SIGTERM" test "$stopped" -eq 1
 
+echo "# a failed run after a successful one"
+new_state
+export SWI_CRON_COMMAND="true"
+$RUN >/dev/null
+success="$(cat "$SWI_CRON_STATE_DIR/last_success")"
+sleep 1.1
+export SWI_CRON_COMMAND="exit 1"
+$RUN >/dev/null
+check "keeps the time of the last success" content_is last_success "$success"
+check "records the newer end time" test "$(cat "$SWI_CRON_STATE_DIR/last_end")" -gt "$success"
+check "records exit code 1" content_is last_exit 1
+
+echo "# a killed wrapper whose job keeps running"
+new_state
+export SWI_CRON_COMMAND="sleep 3"
+$RUN >/dev/null &
+wrapper=$!
+wait_for run.start
+kill -TERM "$wrapper"
+wait "$wrapper" 2>/dev/null
+check "the wrapper leaves no stale run marker" absent run.start
+out="$($RUN)"
+check "the job still holds the lock: a new start exits 75" test $? -eq 75
+check "and says a run is active, without a duration" grep -q "previous run still active; skipping" <<<"$out"
+check "the overlap is recorded" exists overlap
+for _ in $(seq 1 50); do flock -n "$SWI_CRON_STATE_DIR/lock" true && break; sleep 0.1; done
+export SWI_CRON_COMMAND="true"
+$RUN >/dev/null
+check "once the job ends, the next start runs" content_is last_exit 0
+check "and clears the overlap" absent overlap
+
+echo "# unusable limits"
+new_state
+export SWI_CRON_KILL_SECONDS=abc
+export SWI_CRON_COMMAND="echo unlimited"
+out="$($RUN)"
+check "a non-numeric SWI_CRON_KILL_SECONDS runs the job without a limit" grep -q unlimited <<<"$out"
+check "and records its exit code" content_is last_exit 0
+new_state
+export SWI_CRON_MAX_SECONDS=abc
+export SWI_CRON_COMMAND="sleep 3"
+$RUN >/dev/null &
+first=$!
+wait_for run.start
+$RUN >/dev/null
+check "a non-numeric SWI_CRON_MAX_SECONDS treats an overlap as strict (exit 75)" test $? -eq 75
+wait "$first"
+
+echo "# log lines"
+new_state
+export SWI_CRON_PRE_COMMAND="exit 5"
+export SWI_CRON_COMMAND="true"
+check "a failed pre-command is logged" grep -q "pre-command failed with exit code 5" < <($RUN)
+new_state
+export SWI_CRON_KILL_SECONDS=1
+export SWI_CRON_COMMAND="sleep 30"
+check "a killed job is logged" grep -q "exceeded SWI_CRON_KILL_SECONDS=1" < <($RUN)
+new_state
+export SWI_CRON_COMMAND="exit 6"
+check "the end of every run is logged with its exit code" grep -q "run finished with exit code 6" < <($RUN)
+
+echo "# image layout (what the job images rely on)"
+new_state
+check "runs as the shared swi user (uid 9001)" test "$(id -u):$(id -g):$(id -un)" = "9001:9001:swi"
+check "run-cron is on the PATH" test "$(command -v run-cron)" = /usr/local/bin/run-cron
+export SWI_CRON_COMMAND="echo via-legacy-path"
+check "/swi/run-cron.sh still works for the existing schedules" grep -q via-legacy-path < <(/swi/run-cron.sh)
+check "pip is not installed" test -z "$(python -c 'import importlib.util as u; print(u.find_spec("pip") or "")')"
+unset SWI_CRON_STATE_DIR
+export SWI_CRON_COMMAND="true"
+run-cron >/dev/null
+check "the default state directory is /tmp/swi-cron" test -s /tmp/swi-cron/last_exit
+
 echo
 if [ "$FAILED" -eq 0 ]; then
     echo "all $N checks passed"
