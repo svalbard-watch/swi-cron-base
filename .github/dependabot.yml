@@ -1,11 +1,40 @@
+# From swi-shared-workflows templates/dependabot/docker-only.yml (repository built as a
+# Docker image, with no package manager: base image and workflow actions only).
 version: 2
-updates:
-  - package-ecosystem: github-actions
-    directory: /
+
+multi-ecosystem-groups:
+  # One pull request per repository per week with every minor and patch update, in one commit.
+  # The dependabot-automerge stub merges it once the required checks pass. Major updates are
+  # outside the group: Dependabot opens them as separate pull requests that wait for a human.
+  weekly-deps:
     schedule:
       interval: weekly
+      day: monday
+      time: "04:00"
+      timezone: Europe/Oslo
+    update-types: [minor, patch]
+    labels: [dependencies]
+    # fix(deps) for runtime dependencies (release-please cuts a patch release, so the image is
+    # rebuilt), chore(deps-dev) for development-only ones.
+    commit-message:
+      prefix: fix
+      prefix-development: chore
+      include: scope
 
+updates:
   - package-ecosystem: docker
     directory: /
-    schedule:
-      interval: weekly
+    patterns: ["*"]
+    multi-ecosystem-group: weekly-deps
+    # Stay one Python version behind the latest release (3.15, October 2026): a new Python
+    # often lacks wheels for compiled dependencies, and one failing update would hold back the
+    # whole weekly group. Raise the bound when the next version is out (">=3.16" in Oct. 2027).
+    # Harmless when the base image is not python.
+    ignore:
+      - dependency-name: python
+        versions: [">=3.15"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: weekly-deps
