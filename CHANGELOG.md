@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1](https://github.com/svalbard-watch/swi-cron-base/compare/1.0.0...1.0.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **docker:** rebuild the image for OS security fixes ([4196e99](https://github.com/svalbard-watch/swi-cron-base/commit/4196e99b7507f1054001a0da88bf9ca55c92d3ef))
+* **docker:** rebuild the image for OS security fixes ([6b34c55](https://github.com/svalbard-watch/swi-cron-base/commit/6b34c5559aab6515cda69067ad203c72d4cd3c56))
+
 ## 1.0.0 (2026-11-21)
 
 
