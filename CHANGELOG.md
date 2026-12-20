@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.3](https://github.com/svalbard-watch/swi-cron-base/compare/1.0.2...1.0.3) (2026-12-20)
+
+
+### Bug Fixes
+
+* **docker:** rebuild to pick up the shadow 4.17.5 security fix (CVE-2026-150246) ([2169e9a](https://github.com/svalbard-watch/swi-cron-base/commit/2169e9a6095e2dd6bcb2adfada90f824a6b906ab))
+* **docker:** rebuild to pick up the shadow 4.17.5 security fix (CVE-2026-150246) ([bebee8e](https://github.com/svalbard-watch/swi-cron-base/commit/bebee8e29ecc762d1fd2e7ac15a9ed52fafec1df))
+
 ## [1.0.2](https://github.com/svalbard-watch/swi-cron-base/compare/1.0.1...1.0.2) (2026-12-14)
 
 
