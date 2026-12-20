@@ -8,8 +8,9 @@ name: Image rescan
 # issue labelled image-scan tracks the findings.
 #
 # swi-cron-base publishes one image per Python version, so `images` lists both tags (a JSON
-# string, for the line break). With several images the run scans and reports, it doesn't
-# rebuild: a findings issue means a release is needed (an empty fix(docker) commit makes one).
+# string, for the line break). The images differ only in the Python version, so
+# `rebuild-several-images` rebuilds the Dockerfile once with its defaults: when that removes the
+# findings, the App opens the empty fix(docker) pull request that makes a release.
 # A run started by hand is a dry run unless you untick it; `images` there overrides the
 # default once, for example to test the rebuild on an older, vulnerable release.
 
@@ -39,6 +40,7 @@ jobs:
     with:
       shared-ref: main
       dry-run: ${{ inputs.dry-run == true }}
+      rebuild-several-images: true
       images: ${{ inputs.images || fromJSON('"ghcr.io/svalbard-watch/swi-cron-base:{version}-py3.13\nghcr.io/svalbard-watch/swi-cron-base:{version}-py3.14"') }}
       app-client-id: ${{ vars.SWI_APP_CLIENT_ID }}
     secrets:
