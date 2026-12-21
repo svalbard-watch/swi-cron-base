@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.4](https://github.com/svalbard-watch/swi-cron-base/compare/1.0.3...1.0.4) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** bump googleapis/release-please-action ([#14](https://github.com/svalbard-watch/swi-cron-base/issues/14)) ([d253b47](https://github.com/svalbard-watch/swi-cron-base/commit/d253b47f7545cbabed2f0632d48e1b953adc835e))
+
 ## [1.0.3](https://github.com/svalbard-watch/swi-cron-base/compare/1.0.2...1.0.3) (2026-12-20)
 
 
