@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.5](https://github.com/svalbard-watch/swi-cron-base/compare/1.0.4...1.0.5) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** bump the weekly-deps group with 2 updates ([#16](https://github.com/svalbard-watch/swi-cron-base/issues/16)) ([149105a](https://github.com/svalbard-watch/swi-cron-base/commit/149105a87a94ff3ea3020c2b1994ff310f9a8abb))
+
 ## [1.0.4](https://github.com/svalbard-watch/swi-cron-base/compare/1.0.3...1.0.4) (2026-12-21)
 
 
